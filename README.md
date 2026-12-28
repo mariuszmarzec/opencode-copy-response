@@ -1,13 +1,17 @@
 # OpenCode Copy Response
 
-A small OpenCode Desktop plugin that adds **Copy agent response** to the More actions menu of assistant responses.
+An OpenCode **Desktop** plugin that adds **Copy agent response** to the More actions menu of each non-empty assistant message.
 
-It uses the official OpenCode Desktop plugin API: `session.message.menu` for the per-message action and the host clipboard service. It does not scrape the UI or call an LLM.
+Implementation details:
+- Uses the official Desktop/Rune GUI plugin API (`session.message` menu).
+- Copies the message text supplied by OpenCode through the host clipboard service.
+- Preserves the text/Markdown passed by the host.
+- Does not scrape the UI, call an LLM, access the network, or start shell processes.
 
 ## Requirements
 
-- OpenCode **Desktop** with the Rune GUI plugin API.
-- This is a Desktop plugin; it does not add a button to the terminal TUI.
+- OpenCode Desktop with the Rune GUI plugin API and `session.message` menu support (contract 1.14 or later).
+- This plugin is for Desktop. It does not add a control to the terminal TUI.
 
 ## Install
 
@@ -21,38 +25,47 @@ cd opencode-copy-response
 Run the installer:
 
 ```bash
-chmod +x install.sh
-./install.sh
+bash install.sh
 ```
 
-Fully quit and restart OpenCode Desktop. Then open an assistant response's **More actions** menu and choose **Copy agent response**. The original response text/Markdown is copied to the clipboard.
+By default, the plugin is installed to `~/.config/opencode/plugins/opencode-copy-response`. To use another plugin directory, set `OPENCODE_DESKTOP_PLUGIN_DIR` before running the installer:
+
+```bash
+OPENCODE_DESKTOP_PLUGIN_DIR="$HOME/.local/share/opencode/plugins" bash install.sh
+```
+
+Fully quit and restart OpenCode Desktop. On first load, Desktop may show its normal trust prompt for a local plugin; review and approve it to enable the plugin.
+
+Open an assistant response's **More actions** menu and choose **Copy agent response**. The item is hidden for user messages and empty assistant messages.
 
 ## Update
 
+Run from the repository checkout:
+
 ```bash
-cd opencode-copy-response
 git pull --ff-only
-./install.sh
+bash install.sh
 ```
 
-Restart OpenCode Desktop after updating.
+Restart OpenCode Desktop after updating. Previous installations are kept in a timestamped backup directory beside the plugin.
 
 ## Uninstall
 
 ```bash
-./uninstall.sh
+bash uninstall.sh
 ```
 
-The uninstaller removes only this plugin's dedicated installation directory.
+The uninstaller removes only this plugin's dedicated installation directory. It does not edit OpenCode configuration or other plugins.
 
 ## Troubleshooting
 
 1. Confirm this is OpenCode **Desktop**, not terminal TUI.
-2. Confirm `plugin.toml` and `init.js` exist in the installed plugin directory printed by the installer.
+2. Confirm `plugin.toml` and `init.js` exist in the installation directory printed by the installer.
 3. Fully quit and reopen Desktop.
-4. Open **More actions** on an assistant response, not a user prompt.
-5. Check OpenCode Desktop plugin diagnostics/logs for a load or API-contract error.
+4. Approve the local-plugin trust prompt if Desktop asks for it.
+5. Open **More actions** on an assistant response, not a user prompt.
+6. Check Desktop plugin diagnostics/logs for a load or API-contract error.
 
-The installer supports an alternate destination through `OPENCODE_DESKTOP_PLUGIN_DIR`.
+The installer supports `OPENCODE_DESKTOP_PLUGIN_DIR` to override the default location.
 
 See [AGENTS.md](AGENTS.md) for instructions intended for coding agents.
