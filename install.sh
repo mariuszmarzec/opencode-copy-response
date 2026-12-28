@@ -22,8 +22,10 @@ cp -- "$SOURCE_DIR/plugin.toml" "$TMP_DIR/plugin.toml"
 cp -- "$SOURCE_DIR/init.js" "$TMP_DIR/init.js"
 
 if [[ -e "$DEST_DIR" ]]; then
-  BACKUP_DIR="$DEST_DIR.backup.$(date +%Y%m%d%H%M%S)"
-  echo "Existing installation found; backing it up to: $BACKUP_DIR"
+  BACKUP_ROOT="$PLUGIN_ROOT/../opencode-copy-response-backups"
+  mkdir -p "$BACKUP_ROOT"
+  BACKUP_DIR="$BACKUP_ROOT/${PLUGIN_ID}.$(date +%Y%m%d%H%M%S)"
+  echo "Existing installation found; backing it up outside the plugin scan directory: $BACKUP_DIR"
   mv -- "$DEST_DIR" "$BACKUP_DIR"
 fi
 
