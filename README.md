@@ -47,7 +47,7 @@ git pull --ff-only
 bash install.sh
 ```
 
-Restart OpenCode Desktop after updating. Previous installations are kept in a timestamped backup directory beside the plugin.
+Restart OpenCode Desktop after updating. Previous installations are kept in `~/.config/opencode/opencode-copy-response-backups` (or beside a custom plugin root), outside the plugin discovery directory.
 
 ## Uninstall
 
