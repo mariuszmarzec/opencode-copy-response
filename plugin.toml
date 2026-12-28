@@ -1,0 +1,6 @@
+id = "opencode-copy-response"
+name = "Copy Response"
+version = "1.0.0"
+contract = "1.14"
+entry = "init.js"
+description = "Adds Copy agent response to the More actions menu of assistant messages."
