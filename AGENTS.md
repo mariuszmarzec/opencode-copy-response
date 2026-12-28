@@ -53,3 +53,48 @@ If a test cannot be run, state that explicitly instead of claiming it passed.
 ## Documentation maintenance
 
 Keep `README.md` accurate for users and this file accurate for coding agents. Update installation instructions whenever the installer destination, Desktop plugin manifest, API contract, or plugin file layout changes.
+
+## Critical recovery rule: files missing from a local checkout
+
+The canonical implementation already exists on the GitHub default branch `main`.
+
+Canonical files:
+- `plugin.toml`
+- `init.js`
+- `install.sh`
+- `uninstall.sh`
+
+**Never recreate these files from scratch just because they are absent from the agent's current working tree. Never ask the user for permission to recreate an implementation that is already committed.**
+
+If either `plugin.toml` or `init.js` is missing locally, diagnose a stale or incorrect checkout first:
+
+```bash
+git remote -v
+git fetch origin main
+git ls-tree --name-only origin/main
+```
+
+Confirm that the remote is `https://github.com/mariuszmarzec/opencode-copy-response.git` (or its SSH equivalent) and that `origin/main` contains both files.
+
+If the working tree is clean, update it:
+
+```bash
+git switch main
+git pull --ff-only origin main
+```
+
+If the working tree has local changes, do not overwrite or reset them. Inspect the changes, then restore only the missing files from the canonical branch:
+
+```bash
+git checkout origin/main -- plugin.toml init.js install.sh uninstall.sh
+```
+
+After recovery, inspect the real implementation and continue with `bash install.sh`. Do not replace it with a guessed API such as `api.on(...)`, `api.clipboard.write(...)`, or `api.notifications.show(...)`; those are not the API used by this repository.
+
+The canonical implementation uses:
+- `ctx.AddMenuItem({ menu: "session.message", ... })`
+- `ctx.GetService("System")`
+- `System.CopyText(message.text)`
+- `ctx.GetService("Toast")`
+
+If the remote cannot be reached, report the exact Git error. Do not label the canonical GitHub repository incomplete without checking `origin/main`.
